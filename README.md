@@ -3,24 +3,13 @@
   Figma Desktop for Linux
 </h1>
 
-> [!IMPORTANT]
-> **Archived — no longer maintained as of November 7, 2026.**
->
-> Unfortunately, I no longer have the time to maintain this project. I now work on macOS and Windows, and I no longer have a personal interest in continuing its development.
->
-> There will be no further releases, bug fixes, security updates, or support from me. Existing issues and pull requests will remain available for reference, but I will no longer review or merge contributions here.
->
-> The source, documentation, and existing releases are preserved for reference. The instructions below describe the project before archival; compatibility with future Figma versions is not guaranteed. If you would like to continue development, you are welcome to fork the repository and maintain your own version.
->
-> Thank you to everyone who used the project, reported issues, and contributed fixes.
-
 <p align="center">
   Run the <b>real</b> Figma Desktop app on Linux — not a browser wrapper, not a web app,<br/>
   but the actual Electron-based desktop client with full functionality.
 </p>
 
 <p align="center">
-  <a href="https://github.com/IliyaBrook/figma-linux/releases/latest"><img src="https://img.shields.io/github/v/release/IliyaBrook/figma-linux?style=for-the-badge&label=Release&color=blue" alt="Release" /></a>
+  <a href="https://github.com/toomim/figma-linux/releases/latest"><img src="https://img.shields.io/github/v/release/toomim/figma-linux?style=for-the-badge&label=Release&color=blue" alt="Release" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/Platform-Linux%20x86__64-orange?style=for-the-badge&logo=linux&logoColor=white" alt="Platform" />
   &nbsp;
@@ -68,7 +57,7 @@ The build script performs a multi-stage pipeline:
 
 ### Option 1: Download an Existing AppImage
 
-Existing AppImage, deb, and rpm packages remain available on the [Releases](https://github.com/IliyaBrook/figma-linux/releases) page. These are archived builds and will not receive updates.
+AppImage, deb, and rpm packages are available on the [Releases](https://github.com/toomim/figma-linux/releases) page.
 
 ```bash
 chmod +x figma-desktop-*.AppImage
@@ -105,7 +94,7 @@ AppImage packaging uses SHA-256-verified appimagetool `1.9.1` and Type-2 runtime
 #### Build & Run
 
 ```bash
-git clone https://github.com/IliyaBrook/figma-linux.git
+git clone https://github.com/toomim/figma-linux.git
 cd figma-linux
 
 # Build an AppImage (default)

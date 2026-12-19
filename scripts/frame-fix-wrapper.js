@@ -15,12 +15,25 @@ function applyWindowsUserAgent(webContents) {
 	}
 }
 
+// Figma tells people to update by opening figma.com/downloads, which has no
+// Linux build.  Send them to this project's releases instead.
+const LINUX_RELEASES_URL = 'https://github.com/toomim/figma-linux/releases/latest';
+
+function redirectDownloadsPage(url) {
+	if (/^https:\/\/(www\.)?figma\.com\/downloads\b/.test(String(url))) {
+		console.log(`[Frame Fix] Redirecting ${url} to ${LINUX_RELEASES_URL}`);
+		return LINUX_RELEASES_URL;
+	}
+	return url;
+}
+
 // Build the patched BrowserWindow class and Menu interceptor once,
 // on first require('electron'), then reuse via Proxy on every access.
 let PatchedBrowserWindow = null;
 let PatchedWebContentsView = null;
 let PatchedBrowserView = null;
 let patchedSetApplicationMenu = null;
+let patchedOpenExternal = null;
 
 Module.prototype.require = function(id) {
 	const result = originalRequire.apply(this, arguments);
@@ -236,6 +249,12 @@ Module.prototype.require = function(id) {
 				}
 			};
 
+			// Every link Figma opens in the browser goes through here
+			const originalOpenExternal = result.shell.openExternal.bind(result.shell);
+			patchedOpenExternal = function(url, options) {
+				return originalOpenExternal(redirectDownloadsPage(url), options);
+			};
+
 			console.log('[Frame Fix] Patches built successfully');
 		}
 
@@ -254,6 +273,14 @@ Module.prototype.require = function(id) {
 						get(menuTarget, menuProp) {
 							if (menuProp === 'setApplicationMenu') return patchedSetApplicationMenu;
 							return Reflect.get(menuTarget, menuProp);
+						}
+					});
+				}
+				if (prop === 'shell') {
+					return new Proxy(target.shell, {
+						get(shellTarget, shellProp) {
+							if (shellProp === 'openExternal') return patchedOpenExternal;
+							return Reflect.get(shellTarget, shellProp);
 						}
 					});
 				}
