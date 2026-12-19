@@ -183,15 +183,15 @@ This is the same MCP endpoint available in the Windows/macOS clients. You can co
 
 The launcher handles both X11 and Wayland:
 
-| Environment           | Behavior                                     |
-| --------------------- | -------------------------------------------- |
-| **X11**               | Works out of the box                         |
-| **Wayland** (default) | Uses XWayland when available for compatibility |
-| **Wayland** (native)  | Opt-in, or automatic when `DISPLAY` is absent |
+| Environment            | Behavior                      |
+| ---------------------- | ----------------------------- |
+| **X11**                | Works out of the box          |
+| **Wayland** (default)  | Runs natively on Wayland      |
+| **Wayland** (XWayland) | Opt-in with `FIGMA_USE_X11=1` |
 
 ```bash
-# Force native Wayland mode
-FIGMA_USE_WAYLAND=1 ./figma-desktop-*.AppImage
+# Run through XWayland instead of native Wayland
+FIGMA_USE_X11=1 ./figma-desktop-*.AppImage
 ```
 
 ### Renderer selection
@@ -211,10 +211,7 @@ FIGMA_RENDERER=hardware ./figma-desktop-*.AppImage  # Electron graphics defaults
 
 Software rendering uses the CPU and can be slower on large designs. GLX presence
 does not guarantee a working GPU driver; `FIGMA_RENDERER=software` also provides
-a manual fallback for driver problems. Native Wayland remains opt-in through
-`FIGMA_USE_WAYLAND=1`, and is selected automatically when a Wayland display exists
-without an X11 `DISPLAY`. `FIGMA_USE_X11=1` explicitly prefers XWayland when both
-backends are available.
+a manual fallback for driver problems.
 
 ## Extra Features
 

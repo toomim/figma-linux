@@ -22,12 +22,8 @@ detect_display_backend() {
 	is_wayland=false
 	[[ -n ${WAYLAND_DISPLAY:-} ]] && is_wayland=true
 
-	# Default: Use X11/XWayland on Wayland for compatibility
-	# Use native Wayland if XWayland is unavailable, or when explicitly requested.
-	use_x11_on_wayland=true
-	if [[ ${FIGMA_USE_WAYLAND:-} == '1' || -z ${DISPLAY:-} ]]; then
-		use_x11_on_wayland=false
-	fi
+	# On Wayland, run natively, unless the user asks for XWayland
+	use_x11_on_wayland=false
 	[[ ${FIGMA_USE_X11:-} == '1' ]] && use_x11_on_wayland=true
 	return 0
 }
@@ -102,11 +98,11 @@ build_electron_args() {
 	fi
 
 	if [[ $use_x11_on_wayland == true ]]; then
-		# Default: Use X11 via XWayland for compatibility
+		# Run through XWayland, since the user asked with FIGMA_USE_X11=1
 		log_message 'Using X11 backend via XWayland'
 		electron_args+=('--ozone-platform=x11')
 	else
-		# Native Wayland mode (user opted in via FIGMA_USE_WAYLAND=1)
+		# Otherwise, run natively on Wayland
 		log_message 'Using native Wayland backend'
 		electron_args+=('--enable-features=UseOzonePlatform,WaylandWindowDecorations')
 		electron_args+=('--ozone-platform=wayland')

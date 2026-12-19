@@ -893,16 +893,20 @@ console.log('Duplicate tabs patch applied (' + patched + '/5 patches)');
 	fi
 
 	# Inject CSS to hide Windows caption buttons (minimize/maximize/close)
-	# but keep the app menu dropdown button visible on Linux
+	# but keep the app menu dropdown button visible on Linux.
+	# Also paint the tab bar's background, which Figma leaves see-through for
+	# the window to show behind it, and which Wayland shows as garbage.
 	local shell_html='app.asar.contents/shell.html'
 	if [[ -f $shell_html ]]; then
 		sed -i 's|</head>|<style>\
 #__MINIMIZE_CAPTION_BUTTON__,\
 #__MAXIMIZE_CAPTION_BUTTON__,\
 #__CLOSE_CAPTION_BUTTON__ { display: none !important; }\
+[class*="tab_bar--container--"] { background-color: var(--color-bg-tertiary); }\
 </style>\
 </head>|' "$shell_html"
 		echo "Patched $shell_html: hidden Windows caption buttons via CSS"
+		echo "Patched $shell_html: painted the tab bar's background, which Wayland shows as see-through"
 	fi
 
 	# ---- Update package.json ----
@@ -1000,6 +1004,35 @@ if (m) {
   console.error('Warning: handleCommandLineArgs pattern not found - Figma may have updated');
   console.error('Auth redirect from browser may not work');
   process.exit(1);
+}
+"
+	fi
+
+	# ---- Quit when the last Figma window closes ----
+	# Figma keeps a hidden tray notification window that never closes, so
+	# Electron's "all windows closed" event never fires.  On Windows that's
+	# fine, since the tray icon has a Quit item.  But GNOME has no tray, so
+	# closing the last window would leave Figma running with no way back in.
+	# So we quit when the last real Figma window closes, unless Figma is
+	# closing every window on purpose, as it does when logging out.
+	echo 'Patching window close to quit after the last window...'
+	if [[ -f $main_js ]]; then
+		node -e "
+const fs = require('fs');
+let code = fs.readFileSync('$main_js', 'utf8');
+
+// Find where the window manager forgets a window that has closed:
+//   WIN.browserWindow.once(\"closed\",()=>{this._windows.delete(WIN),...
+const pattern = /this\._windows\.delete\((\w+)\),/;
+const m = code.match(pattern);
+if (m) {
+  const quit = 'this._windows.size===0&&!this.preventQuitOnLastWindowClose&&require(\"electron\").app.quit(),';
+  code = code.replace(pattern, () => m[0] + quit);
+  fs.writeFileSync('$main_js', code);
+  console.log('Window close patched: Figma quits after its last window closes');
+} else {
+  console.error('Warning: window close pattern not found - Figma may have updated');
+  console.error('Closing the last window may leave Figma running in the background');
 }
 "
 	fi
